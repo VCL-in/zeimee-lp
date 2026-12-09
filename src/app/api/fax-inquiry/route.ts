@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
-import { faxInquiryEmail, validateFaxInquiry } from "@/lib/fax-inquiry";
+import {
+  faxInquiryEmail,
+  validateFaxInquiry,
+  faxKenshuInquiryEmail,
+  validateFaxKenshuInquiry,
+} from "@/lib/fax-inquiry";
 
-// FAXを見た人の問い合わせ（/fax/setsubi・/fax/sogo・/fax/oroshi）の受け口。
+// FAXを見た人の問い合わせと無料AI研修申込の受け口。
 // 既存の /api/contact は必須項目が違う（姓・名・メール・電話がすべて必須）ので、別に置いている。
 // 宛先と差出人の決め方は /api/contact と同じ。
 const defaultRecipients = [
@@ -24,7 +29,10 @@ function getRecipients() {
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const result = validateFaxInquiry(body);
+  const isKenshu = body?.kind === "kenshu";
+  const result = isKenshu
+    ? validateFaxKenshuInquiry(body)
+    : validateFaxInquiry(body);
 
   if (!result.ok) {
     // 人には見えない欄が埋まっている送信は、送らずに成功として返す
@@ -53,7 +61,9 @@ export async function POST(request: Request) {
       from,
       to: getRecipients(),
       ...(inquiry.email ? { reply_to: inquiry.email } : {}),
-      ...faxInquiryEmail(inquiry),
+      ...("code" in inquiry
+        ? faxKenshuInquiryEmail(inquiry)
+        : faxInquiryEmail(inquiry)),
     }),
   });
 

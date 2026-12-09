@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import vm from "node:vm";
+import ts from "typescript";
+import * as inquiryLib from "../src/lib/fax-inquiry.ts";
+
+// 実環境のキーを読まず、Resend通信を差し替えてrouteの分岐と送信内容を検証する。
+function routeFixture({ env = {}, status = 200 } = {}) {
+  const calls = [];
+  const exports = {};
+  const source = readFileSync(new URL("../src/app/api/fax-inquiry/route.ts", import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  vm.runInNewContext(compiled, {
+    exports,
+    require: (id) => {
+      if (id === "next/server") return { NextResponse: { json: (value, init) => Response.json(value, init) } };
+      if (id === "@/lib/fax-inquiry") return inquiryLib;
+      throw new Error(`Unexpected import: ${id}`);
+    },
+    process: { env: { RESEND_API_KEY: "test-only-fake-key", ...env } },
+    console: { error() {} },
+    fetch: async (url, init) => {
+      calls.push({ url, ...JSON.parse(init.body) });
+      return new Response("{}", { status });
+    },
+  });
+  return {
+    calls,
+    post: (body) => exports.POST(new Request("http://localhost/api/fax-inquiry", {
+      method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" },
+    })),
+  };
+}
+const base = { company: "テスト会社", name: "山田", phone: "03-1234-5678", email: "test@example.com" };
+
+test("route：研修と既存3業界が同じ宛先・差出人で送信される", async () => {
+  const fixture = routeFixture({ env: { CONTACT_TO_EMAILS: "qa@example.com, qa@example.com", CONTACT_FROM_EMAIL: "QA <qa@example.com>" } });
+  for (const body of [
+    { ...base, kind: "kenshu", code: "kt", participants: "2" },
+    ...["setsubi", "sogo", "oroshi"].map((industry) => ({ ...base, industry, wish: "trial" })),
+  ]) assert.equal((await fixture.post(body)).status, 200);
+  assert.equal(fixture.calls.length, 4);
+  for (const call of fixture.calls) {
+    assert.equal(call.url, "https://api.resend.com/emails");
+    assert.deepEqual(call.to, ["qa@example.com", "iwasaki@vclab.jp"]);
+    assert.equal(call.from, "QA <qa@example.com>");
+    assert.equal(call.reply_to, base.email);
+  }
+  assert.equal(fixture.calls[0].subject, "【FAX研修】申込 F-KT テスト会社");
+  assert.match(fixture.calls[1].subject, /FAX／設備工事/);
+  assert.match(fixture.calls[2].subject, /FAX／総合工事/);
+  assert.match(fixture.calls[3].subject, /FAX／卸/);
+});
+
+test("route：既定宛先・差出人と電話のみの申込", async () => {
+  const fixture = routeFixture();
+  assert.equal((await fixture.post({ ...base, email: "", kind: "kenshu" })).status, 200);
+  assert.deepEqual(fixture.calls[0].to, ["vclab.jp@gmail.com", "iwasaki@vclab.jp", "sajimoto@vclab.jp"]);
+  assert.equal(fixture.calls[0].from, "Zeimee <noreply@zeimee.com>");
+  assert.ok(!("reply_to" in fixture.calls[0]));
+  assert.match(fixture.calls[0].subject, /F-不明/);
+});
+
+test("route：honeypotは送信せず成功、入力不備は400", async () => {
+  const fixture = routeFixture();
+  for (const kind of [undefined, "kenshu"]) {
+    const response = await fixture.post({ kind, website: "spam" });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  }
+  for (const change of [{ company: "" }, { phone: "", email: "" }, { participants: "1000" }]) {
+    assert.equal((await fixture.post({ ...base, kind: "kenshu", ...change })).status, 400);
+  }
+  assert.equal(fixture.calls.length, 0);
+});
+
+test("route：未設定503とResend失敗502を返し、成功にしない", async () => {
+  const missing = routeFixture({ env: { RESEND_API_KEY: "" } });
+  assert.equal((await missing.post({ ...base, kind: "kenshu" })).status, 503);
+  assert.equal(missing.calls.length, 0);
+  const failed = routeFixture({ status: 500 });
+  assert.equal((await failed.post({ ...base, kind: "kenshu" })).status, 502);
+});
