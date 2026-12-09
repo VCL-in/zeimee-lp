@@ -47,7 +47,7 @@ export default async function FaxKenshuPage({ searchParams }: Props) {
         <section className={styles.section}>
           <h2>講師</h2>
           <p className={styles.lead}>
-            岩﨑 琉晟（株式会社Zeimee 代表取締役）。LINEヤフー出身のAIエンジニア。孫正義氏主催の生成AIコンテストで、応募者2万人超から上位10名に選出。これまでのセミナー・研修を実施した法人数は100社を超えます。
+            岩﨑 琉晟（株式会社Zeimee 代表取締役）。LINEヤフー出身のAIエンジニア。孫正義氏主催の生成AIコンテストで、応募者2万人超から上位10名に選出。セミナー・研修の実施実績は100社超。
           </p>
         </section>
         <section className={styles.section} id="fax-form">
