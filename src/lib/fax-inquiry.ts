@@ -234,3 +234,90 @@ export function faxInquiryEmail(inquiry: FaxInquiry) {
       .join("")}</dl>`,
   };
 }
+
+
+export type FaxKenshuInquiry = Pick<
+  FaxInquiry,
+  "company" | "name" | "phone" | "email" | "message"
+> & {
+  code: string;
+  role: string;
+  participants: string;
+};
+
+/** 未知の原稿も受け付ける。空白なども許容せず、規則外は不明とする。 */
+export function normalizeFaxKenshuCode(value: unknown): string {
+  return typeof value === "string" && /^[a-z0-9-]{1,12}$/.test(value)
+    ? value
+    : "不明";
+}
+
+/** ページ・フォーム・通知メールで共通の原稿判定。規則外の入力は研修。 */
+export function faxKenshuOffer(code: unknown): "kenshu" | "setup" {
+  const normalized = normalizeFaxKenshuCode(code);
+  return normalized.startsWith("b") || normalized === "st" ? "setup" : "kenshu";
+}
+
+export function validateFaxKenshuInquiry(body: unknown):
+  | { ok: true; inquiry: FaxKenshuInquiry }
+  | { ok: false; spam: true }
+  | { ok: false; spam?: false; message: string } {
+  const data =
+    body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  // 既存FAXと同じ必須・連絡先・長さ・honeypotの規則を使う。
+  const base = validateFaxInquiry({ ...data, industry: "setsubi", wish: "trial" });
+  if (!base.ok) return base;
+  const role = asString(data.role);
+  const participants = typeof data.participants === "number"
+    ? String(data.participants) : asString(data.participants);
+  if (
+    data.participants != null &&
+    typeof data.participants !== "string" &&
+    typeof data.participants !== "number"
+  ) {
+    return { ok: false, message: "参加人数は1〜999の数字で入力してください。" };
+  }
+  if (
+    participants &&
+    (!/^[0-9]{1,3}$/.test(participants) || Number(participants) < 1)
+  ) {
+    return { ok: false, message: "参加人数は1〜999の数字で入力してください。" };
+  }
+  if (role.length > LIMITS.name) {
+    return { ok: false, message: "入力が長すぎます。短くしてお試しください。" };
+  }
+  const { company, name, phone, email, message } = base.inquiry;
+  return {
+    ok: true,
+    inquiry: {
+      company, name, phone, email, message, role, participants,
+      code: normalizeFaxKenshuCode(data.code),
+    },
+  };
+}
+
+export function faxKenshuInquiryEmail(inquiry: FaxKenshuInquiry) {
+  const code = `F-${normalizeFaxKenshuCode(inquiry.code).toUpperCase()}`;
+  const company = inquiry.company.replaceAll(/[\r\n]+/g, " ");
+  const isSetup = faxKenshuOffer(inquiry.code) === "setup";
+  const label = isSetup ? "環境構築" : "研修";
+  const heading = `FAXの無料AI${label}ページからお申し込みがありました。`;
+  const rows: [string, string][] = [
+    ["経路", `FAX${label}　zeimee.com/fax/kenshu`],
+    ["原稿記号", code],
+    ["会社名", inquiry.company],
+    ["お名前", inquiry.name],
+    ["ご役職", inquiry.role || "未入力"],
+    ["電話番号", inquiry.phone || "未入力"],
+    ["メールアドレス", inquiry.email || "未入力"],
+    [isSetup ? "対象の人数" : "参加人数", inquiry.participants || "未入力"],
+    ["ご相談したい業務", inquiry.message || "未入力"],
+  ];
+  return {
+    subject: `【FAX${label}】申込 ${code} ${company}`,
+    text: [heading, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"),
+    html: `<p>${escapeHtml(heading)}</p><dl>${rows.map(([k, v]) =>
+      `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v).replaceAll("\n", "<br />")}</dd>`
+    ).join("")}</dl>`,
+  };
+}

@@ -458,3 +458,34 @@
     min-width: 280px;
   }
 }
+
+/* 研修ページ専用。既存の業界ページには適用しない。 */
+.kenshuIntro {
+  margin-top: 18px;
+  text-align: left;
+}
+.kenshuTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.kenshuTable th,
+.kenshuTable td {
+  padding: 16px 10px;
+  border-bottom: 1px solid #e4e4e4;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.kenshuTable th {
+  width: 6em;
+  font-weight: 600;
+}
+.kenshuTable ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.kenshuTable li + li {
+  margin-top: 8px;
+}
