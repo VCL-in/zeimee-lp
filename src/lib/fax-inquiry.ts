@@ -252,6 +252,12 @@ export function normalizeFaxKenshuCode(value: unknown): string {
     : "不明";
 }
 
+/** ページ・フォーム・通知メールで共通の原稿判定。規則外の入力は研修。 */
+export function faxKenshuOffer(code: unknown): "kenshu" | "setup" {
+  const normalized = normalizeFaxKenshuCode(code);
+  return normalized.startsWith("b") || normalized === "st" ? "setup" : "kenshu";
+}
+
 export function validateFaxKenshuInquiry(body: unknown):
   | { ok: true; inquiry: FaxKenshuInquiry }
   | { ok: false; spam: true }
@@ -293,20 +299,22 @@ export function validateFaxKenshuInquiry(body: unknown):
 export function faxKenshuInquiryEmail(inquiry: FaxKenshuInquiry) {
   const code = `F-${normalizeFaxKenshuCode(inquiry.code).toUpperCase()}`;
   const company = inquiry.company.replaceAll(/[\r\n]+/g, " ");
-  const heading = "FAXの無料AI研修ページからお申し込みがありました。";
+  const isSetup = faxKenshuOffer(inquiry.code) === "setup";
+  const label = isSetup ? "環境構築" : "研修";
+  const heading = `FAXの無料AI${label}ページからお申し込みがありました。`;
   const rows: [string, string][] = [
-    ["経路", "FAX研修　zeimee.com/fax/kenshu"],
+    ["経路", `FAX${label}　zeimee.com/fax/kenshu`],
     ["原稿記号", code],
     ["会社名", inquiry.company],
     ["お名前", inquiry.name],
     ["ご役職", inquiry.role || "未入力"],
     ["電話番号", inquiry.phone || "未入力"],
     ["メールアドレス", inquiry.email || "未入力"],
-    ["参加人数", inquiry.participants || "未入力"],
+    [isSetup ? "対象の人数" : "参加人数", inquiry.participants || "未入力"],
     ["ご相談したい業務", inquiry.message || "未入力"],
   ];
   return {
-    subject: `【FAX研修】申込 ${code} ${company}`,
+    subject: `【FAX${label}】申込 ${code} ${company}`,
     text: [heading, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"),
     html: `<p>${escapeHtml(heading)}</p><dl>${rows.map(([k, v]) =>
       `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v).replaceAll("\n", "<br />")}</dd>`

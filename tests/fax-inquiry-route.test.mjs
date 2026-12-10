@@ -82,3 +82,17 @@ test("route：未設定503とResend失敗502を返し、成功にしない", asy
   const failed = routeFixture({ status: 500 });
   assert.equal((await failed.post({ ...base, kind: "kenshu" })).status, 502);
 });
+
+
+test("route：クライアントofferを信用せず、原稿コードで環境構築メールを送る", async () => {
+  const fixture = routeFixture();
+  for (const code of ["bor", "bsz", "bks", "bun", "bfd", "st"]) {
+    assert.equal((await fixture.post({ ...base, kind: "kenshu", code, offer: "kenshu" })).status, 200);
+    const mail = fixture.calls.at(-1);
+    assert.equal(mail.subject, `【FAX環境構築】申込 F-${code.toUpperCase()} テスト会社`);
+    assert.ok(mail.text.includes("経路: FAX環境構築　zeimee.com/fax/kenshu"));
+    assert.ok(mail.html.includes("FAXの無料AI環境構築ページからお申し込みがありました。"));
+  }
+  assert.equal((await fixture.post({ ...base, kind: "kenshu", code: "aor", offer: "setup" })).status, 200);
+  assert.equal(fixture.calls.at(-1).subject, "【FAX研修】申込 F-AOR テスト会社");
+});

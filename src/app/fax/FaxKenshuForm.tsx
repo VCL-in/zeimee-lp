@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import {
   FAX_HONEYPOT_FIELD,
+  faxKenshuOffer,
   normalizeFaxKenshuCode,
   validateFaxKenshuInquiry,
 } from "@/lib/fax-inquiry";
@@ -13,6 +14,8 @@ const FALLBACK_ERROR =
   "送信に失敗しました。時間をおいてもう一度お試しいただくか、お電話・メールでご連絡ください。";
 
 export function FaxKenshuForm({ code }: { code: string }) {
+  const offer = faxKenshuOffer(code);
+  const isSetup = offer === "setup";
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -63,7 +66,7 @@ export function FaxKenshuForm({ code }: { code: string }) {
       setStatus("sent");
       // 計測の失敗で、受付済みの申込を再送させない。
       try {
-        track("fax_kenshu_inquiry", { code: normalizeFaxKenshuCode(code) });
+        track("fax_kenshu_inquiry", { code: normalizeFaxKenshuCode(code), offer });
       } catch {
         // メール受付は成功済み
       }
@@ -81,7 +84,7 @@ export function FaxKenshuForm({ code }: { code: string }) {
     return (
       <div className={styles.done} ref={doneRef} tabIndex={-1} role="status">
         <h3>お申し込みありがとうございます。</h3>
-        <p>2営業日以内に、お電話で日程をご相談します。</p>
+        <p>{isSetup ? "2営業日以内に、お電話で伺う日をご相談します。" : "2営業日以内に、お電話で日程をご相談します。"}</p>
       </div>
     );
   }
@@ -158,7 +161,7 @@ export function FaxKenshuForm({ code }: { code: string }) {
         </div>
       </fieldset>
       <div className={styles.field}>
-        <label htmlFor="kenshu-participants">参加人数（任意）</label>
+        <label htmlFor="kenshu-participants">{isSetup ? "対象の人数（任意）" : "参加人数（任意）"}</label>
         <input
           id="kenshu-participants"
           name="participants"
@@ -197,10 +200,10 @@ export function FaxKenshuForm({ code }: { code: string }) {
         type="submit"
         disabled={status === "sending"}
       >
-        {status === "sending" ? "送信しています…" : "研修を申し込む"}
+        {status === "sending" ? "送信しています…" : isSetup ? "環境構築を申し込む" : "研修を申し込む"}
       </button>
       <p className={styles.formNote}>
-        お申し込み後、2営業日以内にお電話で日程を調整します。
+        {isSetup ? "お申し込み後、2営業日以内にお電話で伺う日を調整します。" : "お申し込み後、2営業日以内にお電話で日程を調整します。"}
       </p>
       <p className={styles.formNote}>
         ご入力いただいた情報は、このお問い合わせへのご連絡にだけ使います。
