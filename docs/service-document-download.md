@@ -2,13 +2,13 @@
 
 - Status: Active（配布方法・検証記録）
 - Owner: 株式会社Zeimee
-- Last updated: 2026-10-14
+- Last updated: 2026-12-15
 - Next review: 配布資料を差し替えるとき
 - Evidence: ユーザー指定PDF、フォーム・API・ブラウザの検証結果
 
 ## 配布するファイル
 
-`public/documents/zeimee-service-guide.pdf` はユーザー提供のサービス資料PDFを無変更で配置したもの。15ページ、14,425,182 bytes。提供元と配置先・ブラウザ保存ファイルのSHA-256が一致する。
+`public/documents/zeimee-service-guide.pdf` はサービス資料PDFを無変更で配置したもの。2026-12-15 に12月版（今のデザインテンプレートで作り直したもの。18ページ、5,181,327 bytes、SHA-256 `b54890ad…1bfc2`）へ差し替えた。元は zeimee-strategy の `output/slides/2026-12-09-lp-service-guide/deck.pdf`。以前の10月版は15ページ、14,425,182 bytes。提供元と配置先・ブラウザ保存ファイルのSHA-256が一致する。
 
 公開パスは `/documents/zeimee-service-guide.pdf`、保存ファイル名は `Zeimee サービス資料.pdf`。添付ダウンロードのContent-Dispositionと日本語ファイル名を設定し、PDFにはX-Robots-Tag: noindexを付ける。
 
