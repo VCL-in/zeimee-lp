@@ -4,6 +4,8 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import {
   FAX_HONEYPOT_FIELD,
+  type KenshuKind,
+  validateKigyoKenshuInquiry,
   validateJimushoKenshuInquiry,
 } from "@/lib/fax-inquiry";
 import styles from "../fax/fax.module.css";
@@ -11,7 +13,8 @@ import styles from "../fax/fax.module.css";
 const FALLBACK_ERROR =
   "送信に失敗しました。時間をおいてもう一度お試しいただくか、お電話・メールでご連絡ください。";
 
-export function JimushoKenshuForm({ code }: { code: string }) {
+export function KenshuForm({ code, kind }: { code: string; kind: KenshuKind }) {
+  const isKigyo = kind === "kigyo_kenshu";
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -27,11 +30,13 @@ export function JimushoKenshuForm({ code }: { code: string }) {
     if (status === "sending") return;
     const payload = {
       ...Object.fromEntries(new FormData(event.currentTarget)),
-      kind: "jimusho_kenshu",
+      kind,
       code,
     };
     // サーバーと同じ検証を先にかけて、電話もメールも空のときなどはその場で伝える
-    const checked = validateJimushoKenshuInquiry(payload);
+    const checked = isKigyo
+      ? validateKigyoKenshuInquiry(payload)
+      : validateJimushoKenshuInquiry(payload);
     if (!checked.ok && !checked.spam) {
       setStatus("error");
       setErrorMessage(checked.message);
@@ -50,7 +55,7 @@ export function JimushoKenshuForm({ code }: { code: string }) {
       setStatus("sent");
       // 計測の失敗で、受付済みの申込を再送させない。
       try {
-        if (checked.ok) track("jimusho_kenshu_inquiry", { code });
+        if (checked.ok) track(`${kind}_inquiry`, { code });
       } catch {
         // メール受付は成功済み
       }
@@ -81,13 +86,13 @@ export function JimushoKenshuForm({ code }: { code: string }) {
     >
       <div className={styles.field}>
         <label htmlFor="kenshu-company">
-          事務所名<em>必須</em>
+          {isKigyo ? "会社名" : "事務所名"}<em>必須</em>
         </label>
         <input
           id="kenshu-company"
           name="company"
           autoComplete="organization"
-          placeholder="例）〇〇税理士事務所"
+          placeholder={isKigyo ? "例）株式会社〇〇" : "例）〇〇税理士事務所"}
           required
           maxLength={200}
         />

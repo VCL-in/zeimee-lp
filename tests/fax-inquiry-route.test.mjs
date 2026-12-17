@@ -64,7 +64,7 @@ test("route：既定宛先・差出人と電話のみの申込", async () => {
 
 test("route：honeypotは送信せず成功、入力不備は400", async () => {
   const fixture = routeFixture();
-  for (const kind of [undefined, "kenshu", "jimusho_kenshu"]) {
+  for (const kind of [undefined, "kenshu", "jimusho_kenshu", "kigyo_kenshu"]) {
     const response = await fixture.post({ kind, website: "spam" });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true });
@@ -107,4 +107,21 @@ test("route：事務所研修はFAXと同じ送信設定を使い、住所が必
   const [office, fax] = fixture.calls;
   for (const field of ["url", "from", "to", "reply_to"]) assert.deepEqual(office[field], fax[field]);
   assert.equal(office.subject, "【事務所研修】申込 P-PT テスト会社");
+});
+
+test("route：会社研修は事務所研修と同じ宛先で件名・本文を切り替える", async () => {
+  const fixture = routeFixture();
+  const body = { ...base, code: "pt", address: "東京都" };
+  for (const kind of ["kigyo_kenshu", "jimusho_kenshu"]) {
+    assert.equal((await fixture.post({ ...body, kind })).status, 200);
+  }
+  const [company, office] = fixture.calls;
+  for (const field of ["url", "from", "to", "reply_to"]) assert.deepEqual(company[field], office[field]);
+  assert.equal(office.subject, "【事務所研修】申込 P-PT テスト会社");
+  assert.equal(company.subject, "【会社研修】申込 P-PT テスト会社");
+  for (const value of ["会社向けの対面AI研修にお申し込みがありました。", "会社研修　zeimee.com/kenshu/kigyo", "会社名"]) {
+    assert.ok(company.text.includes(value));
+    assert.ok(company.html.includes(value));
+  }
+  assert.ok(company.text.includes("会社名: テスト会社"));
 });

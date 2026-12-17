@@ -6,6 +6,8 @@ import {
   validateFaxKenshuInquiry,
   validateJimushoKenshuInquiry,
   jimushoKenshuInquiryEmail,
+  validateKigyoKenshuInquiry,
+  kigyoKenshuInquiryEmail,
 } from "@/lib/fax-inquiry";
 
 // FAXを見た人の問い合わせと無料AI研修申込の受け口。
@@ -31,8 +33,10 @@ function getRecipients() {
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const result =
-    body?.kind === "jimusho_kenshu"
+  const isKigyo = body?.kind === "kigyo_kenshu";
+  const result = isKigyo
+    ? validateKigyoKenshuInquiry(body)
+    : body?.kind === "jimusho_kenshu"
       ? validateJimushoKenshuInquiry(body)
       : body?.kind === "kenshu"
         ? validateFaxKenshuInquiry(body)
@@ -66,7 +70,7 @@ export async function POST(request: Request) {
       to: getRecipients(),
       ...(inquiry.email ? { reply_to: inquiry.email } : {}),
       ...("address" in inquiry
-        ? jimushoKenshuInquiryEmail(inquiry)
+        ? (isKigyo ? kigyoKenshuInquiryEmail : jimushoKenshuInquiryEmail)(inquiry)
         : "code" in inquiry
           ? faxKenshuInquiryEmail(inquiry)
           : faxInquiryEmail(inquiry)),
