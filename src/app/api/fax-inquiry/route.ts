@@ -4,6 +4,8 @@ import {
   validateFaxInquiry,
   faxKenshuInquiryEmail,
   validateFaxKenshuInquiry,
+  validateJimushoKenshuInquiry,
+  jimushoKenshuInquiryEmail,
 } from "@/lib/fax-inquiry";
 
 // FAXを見た人の問い合わせと無料AI研修申込の受け口。
@@ -29,10 +31,12 @@ function getRecipients() {
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const isKenshu = body?.kind === "kenshu";
-  const result = isKenshu
-    ? validateFaxKenshuInquiry(body)
-    : validateFaxInquiry(body);
+  const result =
+    body?.kind === "jimusho_kenshu"
+      ? validateJimushoKenshuInquiry(body)
+      : body?.kind === "kenshu"
+        ? validateFaxKenshuInquiry(body)
+        : validateFaxInquiry(body);
 
   if (!result.ok) {
     // 人には見えない欄が埋まっている送信は、送らずに成功として返す
@@ -61,14 +65,16 @@ export async function POST(request: Request) {
       from,
       to: getRecipients(),
       ...(inquiry.email ? { reply_to: inquiry.email } : {}),
-      ...("code" in inquiry
-        ? faxKenshuInquiryEmail(inquiry)
-        : faxInquiryEmail(inquiry)),
+      ...("address" in inquiry
+        ? jimushoKenshuInquiryEmail(inquiry)
+        : "code" in inquiry
+          ? faxKenshuInquiryEmail(inquiry)
+          : faxInquiryEmail(inquiry)),
     }),
   });
 
   if (!response.ok) {
-    console.error("Failed to send fax inquiry email", await response.text());
+    console.error("Failed to send fax inquiry email", response.status);
     return NextResponse.json(
       { message: "送信に失敗しました。お電話かメールでご連絡ください。" },
       { status: 502 },
