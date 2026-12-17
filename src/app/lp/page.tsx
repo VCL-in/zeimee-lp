@@ -370,12 +370,7 @@ export default function LandingPage() {
           <div className="aa-wrap">
             <h2 className="aa-h-l">導入事例</h2>
             <div className="aa-news">
-              <a
-                className="aa-post"
-                href="https://prtimes.jp/main/html/rd/p/000000003.000183909.html"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <Link className="aa-post" href="/cases/seiwa">
                 <figure>
                   <Image
                     src="/lp/seiwa-team.png"
@@ -386,15 +381,15 @@ export default function LandingPage() {
                 </figure>
                 <div className="aa-txt">
                   <p className="aa-meta">
-                    <time dateTime="2026-08-06">2026.08.06</time>
-                    <span className="aa-chip">本格検証</span>
+                    <span>広島県</span>
+                    <span className="aa-chip">税理士法人</span>
                   </p>
                   <h3>成和税理士法人</h3>
-                  <p>呉・広島の2拠点で、記帳業務のAI活用を検証。</p>
-                  <span className="aa-more">導入発表を読む</span>
+                  <p>エンジニアの常駐で、記帳と相続税の作業をAI化。</p>
+                  <span className="aa-more">導入事例を読む</span>
                 </div>
-              </a>
-              <article className="aa-post">
+              </Link>
+              <Link className="aa-post" href="/cases/rikimaru">
                 <figure className="aa-art">
                   <Image
                     src="/lp/case-rikimaru-logo.png"
@@ -409,11 +404,10 @@ export default function LandingPage() {
                     <span className="aa-chip">会計事務所</span>
                   </p>
                   <h3>力丸公認会計士事務所</h3>
-                  <p>
-                    顧問先・担当者ごとの生産性管理や、毎月の記帳業務をAIにより効率化。
-                  </p>
+                  <p>4日間の対面導入で、職員20人以上がAIを利用。</p>
+                  <span className="aa-more">導入事例を読む</span>
                 </div>
-              </article>
+              </Link>
               <Link className="aa-post" href="/cases/field-development">
                 <figure className="aa-art">
                   <Image
