@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/security",
     ...toolPages.map((t) => `/tools/${t.slug}`),
     "/cases/field-development",
+    "/cases/rikimaru",
+    "/cases/seiwa",
   ].map((path) => ({
     url: `https://zeimee.com${path}`,
     lastModified: "2026-09-09",
