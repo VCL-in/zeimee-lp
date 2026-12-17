@@ -334,18 +334,28 @@ function trainingEmail(subject: string, heading: string, rows: [string, string][
   };
 }
 
-type JimushoKenshuInquiry = Omit<FaxKenshuInquiry, "role"> & {
+export type KenshuKind = "jimusho_kenshu" | "kigyo_kenshu";
+
+type OnsiteKenshuInquiry = Omit<FaxKenshuInquiry, "role"> & {
   address: string;
   schedule: string;
 };
 
-export function validateJimushoKenshuInquiry(body: unknown):
-  | { ok: true; inquiry: JimushoKenshuInquiry }
+export function validateJimushoKenshuInquiry(body: unknown) {
+  return validateOnsiteKenshuInquiry(body, "事務所名");
+}
+
+export function validateKigyoKenshuInquiry(body: unknown) {
+  return validateOnsiteKenshuInquiry(body, "会社名");
+}
+
+function validateOnsiteKenshuInquiry(body: unknown, organizationLabel: string):
+  | { ok: true; inquiry: OnsiteKenshuInquiry }
   | { ok: false; spam: true }
   | { ok: false; spam?: false; message: string } {
   const data =
     body && typeof body === "object" ? (body as Record<string, unknown>) : {};
-  const base = validateTraining({ ...data, role: "" }, "事務所名");
+  const base = validateTraining({ ...data, role: "" }, organizationLabel);
   if (!base.ok) return base;
 
   const address = asString(data.address);
@@ -363,16 +373,28 @@ export function validateJimushoKenshuInquiry(body: unknown):
   };
 }
 
-export function jimushoKenshuInquiryEmail(inquiry: JimushoKenshuInquiry) {
+export function jimushoKenshuInquiryEmail(inquiry: OnsiteKenshuInquiry) {
+  return onsiteKenshuInquiryEmail(inquiry, "jimusho_kenshu");
+}
+
+export function kigyoKenshuInquiryEmail(inquiry: OnsiteKenshuInquiry) {
+  return onsiteKenshuInquiryEmail(inquiry, "kigyo_kenshu");
+}
+
+function onsiteKenshuInquiryEmail(inquiry: OnsiteKenshuInquiry, kind: KenshuKind) {
+  const isKigyo = kind === "kigyo_kenshu";
+  const label = isKigyo ? "会社研修" : "事務所研修";
   const code = `P-${normalizeFaxKenshuCode(inquiry.code).toUpperCase()}`;
   const company = inquiry.company.replaceAll(/[\r\n]+/g, " ");
   return trainingEmail(
-    `【事務所研修】申込 ${code} ${company}`,
-    "税理士・会計事務所向けの対面AI研修にお申し込みがありました。",
+    `【${label}】申込 ${code} ${company}`,
+    isKigyo
+      ? "会社向けの対面AI研修にお申し込みがありました。"
+      : "税理士・会計事務所向けの対面AI研修にお申し込みがありました。",
     [
-      ["経路", "事務所研修　zeimee.com/kenshu"],
+      ["経路", `${label}　zeimee.com/kenshu${isKigyo ? "/kigyo" : ""}`],
       ["原稿記号", code],
-      ["事務所名", inquiry.company],
+      [isKigyo ? "会社名" : "事務所名", inquiry.company],
       ["お名前", inquiry.name],
       ["お電話番号", inquiry.phone || "未入力"],
       ["メールアドレス", inquiry.email || "未入力"],
