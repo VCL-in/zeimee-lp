@@ -143,6 +143,10 @@ function isWish(value: string): value is FaxWish {
 }
 
 export function validateFaxInquiry(body: unknown): FaxInquiryResult {
+  return validateInquiry(body, "会社名");
+}
+
+function validateInquiry(body: unknown, organizationLabel: string): FaxInquiryResult {
   const data =
     body && typeof body === "object" ? (body as Record<string, unknown>) : {};
 
@@ -163,7 +167,7 @@ export function validateFaxInquiry(body: unknown): FaxInquiryResult {
     };
   }
   if (!company || !name) {
-    return { ok: false, message: "会社名とお名前を入力してください。" };
+    return { ok: false, message: `${organizationLabel}とお名前を入力してください。` };
   }
   if (!phone && !email) {
     return {
@@ -258,14 +262,18 @@ export function faxKenshuOffer(code: unknown): "kenshu" | "setup" {
   return normalized.startsWith("b") || normalized === "st" ? "setup" : "kenshu";
 }
 
-export function validateFaxKenshuInquiry(body: unknown):
+export function validateFaxKenshuInquiry(body: unknown) {
+  return validateTraining(body, "会社名");
+}
+
+function validateTraining(body: unknown, organizationLabel: string):
   | { ok: true; inquiry: FaxKenshuInquiry }
   | { ok: false; spam: true }
   | { ok: false; spam?: false; message: string } {
   const data =
     body && typeof body === "object" ? (body as Record<string, unknown>) : {};
   // 既存FAXと同じ必須・連絡先・長さ・honeypotの規則を使う。
-  const base = validateFaxInquiry({ ...data, industry: "setsubi", wish: "trial" });
+  const base = validateInquiry({ ...data, industry: "setsubi", wish: "trial" }, organizationLabel);
   if (!base.ok) return base;
   const role = asString(data.role);
   const participants = typeof data.participants === "number"
@@ -313,11 +321,65 @@ export function faxKenshuInquiryEmail(inquiry: FaxKenshuInquiry) {
     [isSetup ? "対象の人数" : "参加人数", inquiry.participants || "未入力"],
     ["ご相談したい業務", inquiry.message || "未入力"],
   ];
+  return trainingEmail(`【FAX${label}】申込 ${code} ${company}`, heading, rows);
+}
+
+function trainingEmail(subject: string, heading: string, rows: [string, string][]) {
   return {
-    subject: `【FAX${label}】申込 ${code} ${company}`,
+    subject,
     text: [heading, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"),
     html: `<p>${escapeHtml(heading)}</p><dl>${rows.map(([k, v]) =>
       `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v).replaceAll("\n", "<br />")}</dd>`
     ).join("")}</dl>`,
   };
+}
+
+type JimushoKenshuInquiry = Omit<FaxKenshuInquiry, "role"> & {
+  address: string;
+  schedule: string;
+};
+
+export function validateJimushoKenshuInquiry(body: unknown):
+  | { ok: true; inquiry: JimushoKenshuInquiry }
+  | { ok: false; spam: true }
+  | { ok: false; spam?: false; message: string } {
+  const data =
+    body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  const base = validateTraining({ ...data, role: "" }, "事務所名");
+  if (!base.ok) return base;
+
+  const address = asString(data.address);
+  const schedule = asString(data.schedule);
+  if (!address || /[\r\n]/.test(address)) {
+    return { ok: false, message: "伺う住所を1行で入力してください。" };
+  }
+  if (address.length > 300 || schedule.length > 500) {
+    return { ok: false, message: "入力が長すぎます。短くしてお試しください。" };
+  }
+  const { company, name, phone, email, participants, message, code } = base.inquiry;
+  return {
+    ok: true,
+    inquiry: { company, name, phone, email, address, participants, schedule, message, code },
+  };
+}
+
+export function jimushoKenshuInquiryEmail(inquiry: JimushoKenshuInquiry) {
+  const code = `P-${normalizeFaxKenshuCode(inquiry.code).toUpperCase()}`;
+  const company = inquiry.company.replaceAll(/[\r\n]+/g, " ");
+  return trainingEmail(
+    `【事務所研修】申込 ${code} ${company}`,
+    "税理士・会計事務所向けの対面AI研修にお申し込みがありました。",
+    [
+      ["経路", "事務所研修　zeimee.com/kenshu"],
+      ["原稿記号", code],
+      ["事務所名", inquiry.company],
+      ["お名前", inquiry.name],
+      ["お電話番号", inquiry.phone || "未入力"],
+      ["メールアドレス", inquiry.email || "未入力"],
+      ["伺う住所", inquiry.address],
+      ["参加予定の人数", inquiry.participants || "未入力"],
+      ["ご希望の時期・日時", inquiry.schedule || "未入力"],
+      ["ご質問など", inquiry.message || "未入力"],
+    ],
+  );
 }

@@ -64,7 +64,7 @@ test("route：既定宛先・差出人と電話のみの申込", async () => {
 
 test("route：honeypotは送信せず成功、入力不備は400", async () => {
   const fixture = routeFixture();
-  for (const kind of [undefined, "kenshu"]) {
+  for (const kind of [undefined, "kenshu", "jimusho_kenshu"]) {
     const response = await fixture.post({ kind, website: "spam" });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true });
@@ -95,4 +95,16 @@ test("route：クライアントofferを信用せず、原稿コードで環境�
   }
   assert.equal((await fixture.post({ ...base, kind: "kenshu", code: "aor", offer: "setup" })).status, 200);
   assert.equal(fixture.calls.at(-1).subject, "【FAX研修】申込 F-AOR テスト会社");
+});
+
+test("route：事務所研修はFAXと同じ送信設定を使い、住所が必要", async () => {
+  const fixture = routeFixture();
+  const body = { ...base, kind: "jimusho_kenshu", code: "pt" };
+  assert.equal((await fixture.post(body)).status, 400);
+  assert.equal(fixture.calls.length, 0);
+  assert.equal((await fixture.post({ ...body, address: "東京都" })).status, 200);
+  await fixture.post({ ...base, kind: "kenshu" });
+  const [office, fax] = fixture.calls;
+  for (const field of ["url", "from", "to", "reply_to"]) assert.deepEqual(office[field], fax[field]);
+  assert.equal(office.subject, "【事務所研修】申込 P-PT テスト会社");
 });
