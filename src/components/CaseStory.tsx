@@ -1,3 +1,4 @@
+import { defaultImage } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DetailShell } from "@/components/DetailShell";
@@ -27,7 +28,7 @@ export function caseMetadata(c: CaseStoryData): Metadata {
     title: `${c.title}｜Zeimee`,
     description: c.description,
     alternates: { canonical: url },
-    openGraph: { title: c.title, description: c.description, url, type: "article", publishedTime: c.published, locale: "ja_JP" },
+    twitter: { card: "summary_large_image", title: c.title, description: c.description, images: [defaultImage] }, openGraph: { images: [defaultImage], title: c.title, description: c.description, url, type: "article", publishedTime: c.published, locale: "ja_JP" },
   };
 }
 

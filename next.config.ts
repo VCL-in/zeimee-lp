@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import {
+  TEMPLATE_PATH,
+  TEMPLATE_FILENAME,
   SERVICE_DOCUMENT_FILENAME,
   SERVICE_DOCUMENT_PATH,
 } from "./src/lib/document-offer";
@@ -7,6 +9,16 @@ import {
 const nextConfig: NextConfig = {
   async headers() {
     return [
+      {
+        source: TEMPLATE_PATH,
+        headers: [
+          {
+            key: "Content-Disposition",
+            value: `attachment; filename="Zeimee-ai-policy-template.docx"; filename*=UTF-8''${encodeURIComponent(TEMPLATE_FILENAME)}`,
+          },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
       {
         source: SERVICE_DOCUMENT_PATH,
         headers: [

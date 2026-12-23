@@ -6,6 +6,7 @@ import { siteFontClass } from "@/lib/site-fonts";
 import { SeminarForm } from "./SeminarForm";
 
 export const metadata: Metadata = {
+  robots: { index: false },
   title: {
     absolute: "税理士特化AI Zeimee活用セミナー | Zeimee",
   },

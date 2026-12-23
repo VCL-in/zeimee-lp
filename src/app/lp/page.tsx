@@ -2,31 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { siteFontClass } from "@/lib/site-fonts";
+import { homeMetadata } from "@/lib/site-metadata";
 import { ContactForm } from "./ContactForm";
 import { RenewalEffects } from "./RenewalEffects";
 import "./renewal.css";
 
-export const metadata: Metadata = {
-  title: "すべての現場に感動されるAXを届ける | 株式会社Zeimee",
-  description:
-    "会計士・税理士事務所に特化したFDE。現場の業務理解からAI・システムの設計、実装、定着まで。事務所に合う仕事のしくみを、一緒につくります。",
-  alternates: { canonical: "https://zeimee.com/" },
-  openGraph: {
-    title: "すべての現場に感動されるAXを届ける | 株式会社Zeimee",
-    description:
-      "会計士・税理士事務所のためのFDE。業務を理解し、つくり、使われるまで伴走する。",
-    url: "https://zeimee.com/",
-    locale: "ja_JP",
-    type: "website",
-    siteName: "Zeimee",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "すべての現場に感動されるAXを届ける | 株式会社Zeimee",
-    description:
-      "会計士・税理士事務所のためのFDE。業務を理解し、つくり、使われるまで伴走する。",
-  },
-};
+export const metadata: Metadata = homeMetadata;
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
@@ -36,6 +17,15 @@ const serviceJsonLd = {
       "@id": "https://zeimee.com/#organization",
       name: "株式会社Zeimee",
       legalName: "株式会社Zeimee",
+      description:
+        "エンジニアが現場に入り、業務の整理からAI・システムの設計、開発、定着までを担う会社。AI導入支援とAI顧問を提供。",
+      alternateName: "ゼイミー",
+      foundingDate: "2026-03-12",
+      founder: [
+        { "@type": "Person", name: "岩﨑 琉晟" },
+        { "@type": "Person", name: "佐次本 脩真" },
+      ],
+      sameAs: ["https://prtimes.jp/main/html/searchrlp/company_id/183909"],
       url: "https://zeimee.com/",
       logo: "https://zeimee.com/lp/zeimee-logo.png",
       address: {
@@ -87,11 +77,15 @@ const faqs = [
   ],
   [
     "費用と導入期間はどのくらいですか？",
-    "対象業務と連携要件を確認し、費用と日程をお見積もりします。",
+    "対面での導入は5日間が目安です。費用は、対象業務と連携要件を確認してお見積もりします。",
+  ],
+  [
+    "導入中、社員の時間はどのくらい必要ですか？",
+    "対面での導入中は、1日1時間ほどが目安です。業務の量や内容により変わります。",
   ],
   [
     "社内の情報はどのように扱いますか？",
-    "アクセス権限、AIへの送信範囲、保存・削除条件を導入前に確認し、会社の要件に合わせて設計します。",
+    "アクセス権限、AIへの送信範囲、保存・削除条件を導入前に確認し、会社の要件に合わせて設計します。外部への送信や会計ソフトへの登録は、担当者の承認後に実行する設定にできます。",
   ],
 ];
 const members = [
@@ -160,6 +154,52 @@ const reasons = [
   {
     title: "地方対面FDEの信頼と実績",
     benefit: "広島の成和税理士法人など、地方の現場に入って開発してきました。",
+  },
+];
+
+const works = [
+  {
+    title: "記帳・仕訳入力",
+    description: "通帳や領収書を読み取り、顧問先ごとの過去の仕訳をもとに仕訳の候補を作成します。",
+  },
+  {
+    title: "資料回収",
+    description: "届いた資料を顧問先と対象月ごとに整理し、不足している資料を一覧にします。",
+  },
+  {
+    title: "相続税申告",
+    description: "通帳の画像から入出金を読み取り、預金履歴表と使途不明金の候補を作成します。",
+  },
+  {
+    title: "見積書・請求書の作成",
+    description: "依頼の内容と過去の書類をもとに、会社の様式で下書きします。",
+  },
+  {
+    title: "書類の照合と転記",
+    description: "紙やPDF、Excelの内容を照合し、使用中のソフトに取り込める形に変換します。",
+  },
+  {
+    title: "報告書・議事録・問い合わせ対応",
+    description: "過去の書類や社内資料を参照し、報告書や回答の下書きを作成します。",
+  },
+];
+
+const flow = [
+  {
+    title: "オンライン面談",
+    description: "30分、無料です。時間がかかっている業務と、使用中のツールを伺います。",
+  },
+  {
+    title: "ご提案",
+    description: "対象の業務、進め方、費用をご提案します。",
+  },
+  {
+    title: "対面での導入",
+    description: "5日間が目安です。環境の設定から研修までを行います。社内でいただく時間は1日1時間ほどです。",
+  },
+  {
+    title: "導入後の改善",
+    description: "週1回の定例とチャットで利用状況を確認し、毎月改善を続けます。",
   },
 ];
 
@@ -366,6 +406,36 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="aa-sec" id="works">
+          <div className="aa-wrap">
+            <h2 className="aa-h-l">支援できる業務の例</h2>
+            <ul className="aa-works">
+              {works.map(({ title, description }) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="aa-sec aa-pale" id="flow">
+          <div className="aa-wrap">
+            <h2 className="aa-h-l">導入の流れ</h2>
+            <div className="aa-cards aa-four">
+              {flow.map(({ title, description }, i) => (
+                <article className="aa-card" key={title}>
+                  <p className="aa-n">0{i + 1}</p>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+            <p className="aa-fine">期間は目安です。業務の量や内容により変わります。</p>
+          </div>
+        </section>
+
         <section className="aa-sec" id="cases">
           <div className="aa-wrap">
             <h2 className="aa-h-l">導入事例</h2>
@@ -385,7 +455,7 @@ export default function LandingPage() {
                     <span className="aa-chip">税理士法人</span>
                   </p>
                   <h3>成和税理士法人</h3>
-                  <p>エンジニアの常駐で、記帳と相続税の作業をAI化。</p>
+                  <p>エンジニアの常駐で、記帳と相続税の作業をAI化。預金履歴表の作成は1件6時間から30分に。</p>
                   <span className="aa-more">導入事例を読む</span>
                 </div>
               </Link>

@@ -1,3 +1,4 @@
+import { TemplateRequest } from "@/components/TemplateRequest";
 import Link from "next/link";
 import { ColumnArticle } from "@/components/ColumnArticle";
 import { ColumnReferences, formatReferenceMeta } from "@/components/ColumnReferences";
@@ -635,6 +636,8 @@ export default function Page() {
             で解説しています。顧問先への書類と内容をそろえておくと、説明に食い違いが出にくくなります。
           </p>
         </ColumnSection>
+
+        <TemplateRequest article={ARTICLE_ID} />
 
         <ColumnSection
           id="amendment-r8"

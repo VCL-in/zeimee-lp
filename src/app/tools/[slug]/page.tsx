@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native navigation replaces the previous homepage hash when returning to the contact section. */
+import { websiteMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const tool = toolPages.find((t) => t.slug === slug);
   if (!tool) return {};
-  return { title: `${tool.title}｜Zeimee`, description: tool.description, alternates: { canonical: `https://zeimee.com/tools/${slug}` }, openGraph: { title: `${tool.title}｜Zeimee`, description: tool.description, url: `https://zeimee.com/tools/${slug}`, type: "website", locale: "ja_JP" } };
+  return websiteMetadata(`${tool.title}｜Zeimee`, tool.description, `https://zeimee.com/tools/${slug}`);
 }
 export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

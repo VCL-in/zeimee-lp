@@ -1,3 +1,4 @@
+import { homeMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { FlyerAttribution } from "@/components/FlyerAttribution";
@@ -11,9 +12,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zeimee.com"),
-  title: "すべての現場に感動されるAXを届ける | 株式会社Zeimee",
-  description:
-    "会計士事務所・税理士事務所に特化したFDE。現場の業務理解からAIの設計・実装、導入後の改善まで、Zeimeeが伴走します。",
+  title: homeMetadata.title,
+  description: homeMetadata.description,
+  openGraph: { images: homeMetadata.openGraph.images },
+  twitter: homeMetadata.twitter,
   verification: {
     google: "v3B1BTXFCEKFxbEFjk96Aot0uYHoBZoB7iTsmEUNQO8",
   },

@@ -330,3 +330,8 @@
 .aia #cases .aa-post{border:1px solid var(--line);background:#fff}
 .aia #cases .aa-post .aa-txt{background:var(--pale);border-top:1px solid var(--line)}
 .aia #cases .aa-post figure.aa-art{border-bottom:0}
+.aia .aa-works{border-top:1px solid var(--line)}
+.aia .aa-works li{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line)}
+.aia .aa-works h3{font-size:clamp(16px,1.4vw,20px);font-weight:500;line-height:1.5}
+.aia .aa-works p{font-size:15px;line-height:1.75;color:var(--sub)}
+@media (max-width:640px){.aia .aa-works li{grid-template-columns:1fr;gap:6px;padding:20px 0}}
