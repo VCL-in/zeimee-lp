@@ -1,3 +1,4 @@
+import { TemplateRequest } from "@/components/TemplateRequest";
 import Link from "next/link";
 import { ColumnArticle } from "@/components/ColumnArticle";
 import { ColumnReferences, formatReferenceMeta } from "@/components/ColumnReferences";
@@ -800,6 +801,8 @@ export default function Page() {
             ）。汎用チャットAIの利用ルールを整えることが目的なら、所内規程の整備から始めるほうが合っています。
           </p>
         </ColumnSection>
+
+        <TemplateRequest article={ARTICLE_ID} />
 
         <ColumnFaq
           items={[

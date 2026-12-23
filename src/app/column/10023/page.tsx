@@ -1,3 +1,4 @@
+import { TemplateRequest } from "@/components/TemplateRequest";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnArticle } from "@/components/ColumnArticle";
@@ -239,6 +240,8 @@ export default function Page() {
             もご確認ください。汎用チャットで足りる業務には、個別開発が向かない場合があります。
           </p>
         </ColumnSection>
+
+        <TemplateRequest article={ARTICLE_ID} />
 
         <ColumnSection
           id="input-classification"

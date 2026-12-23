@@ -1,3 +1,4 @@
+import { defaultImage } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,7 +8,7 @@ const title = "日計表の転記を削減、Excelの5工程を1画面に｜税�
 const description = "広島県の税理士事務所で、日計表の転記やExcelの加工業務を改善。Zeimeeの対面ヒアリングと個別開発による、記帳・相続税取引履歴・会計ソフト移行の導入事例を紹介します。";
 const url = "https://zeimee.com/cases/field-development";
 const source = "https://note.com/shuma_sajimoto/n/n3824385dbdf2";
-export const metadata: Metadata = { title: `${title}｜Zeimee`, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "article", publishedTime: "2026-09-09T00:00:00+09:00", authors: ["佐次本脩真"], locale: "ja_JP" } };
+export const metadata: Metadata = { title: `${title}｜Zeimee`, description, alternates: { canonical: url }, twitter: { card: "summary_large_image", title: title, description: description, images: [defaultImage] }, openGraph: { images: [defaultImage], title, description, url, type: "article", publishedTime: "2026-09-09T00:00:00+09:00", authors: ["佐次本脩真"], locale: "ja_JP" } };
 export default function FieldDevelopment() {
   const schema = { "@context": "https://schema.org", "@type": "Article", headline: title, description, mainEntityOfPage: url, datePublished: "2026-09-09T00:00:00+09:00", dateModified: "2026-09-09T00:00:00+09:00", author: { "@type": "Person", name: "佐次本脩真", url: "https://zeimee.com/#team" }, publisher: { "@type": "Organization", name: "株式会社Zeimee", url: "https://zeimee.com" }, isBasedOn: source };
   return <DetailShell label="導入事例" casePage>

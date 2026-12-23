@@ -1,18 +1,12 @@
 import { DetailShell } from "@/components/DetailShell";
 import styles from "@/components/detail.module.css";
+import { websiteMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
-export const metadata: Metadata = {
-  title: "セキュリティと承認 | Zeimee",
-  description:
-    "Zeimeeにおけるデータの扱い、AI処理、人による確認・承認、会計ソフトへの反映、失敗時の管理方針を説明します。",
-  alternates: { canonical: "https://zeimee.com/security" },
-  openGraph: {
-    url: "https://zeimee.com/security",
-    title: "セキュリティと承認 | Zeimee",
-    description:
-      "Zeimeeにおけるデータの扱い、AI処理、人による確認・承認、会計ソフトへの反映、失敗時の管理方針。",
-  },
-};
+export const metadata: Metadata = websiteMetadata(
+  "セキュリティと承認 | Zeimee",
+  "Zeimeeにおけるデータの扱い、AI処理、人による確認・承認、会計ソフトへの反映、失敗時の管理方針を説明します。",
+  "https://zeimee.com/security",
+);
 export default function SecurityPage() {
   return (
     <DetailShell label="セキュリティ">

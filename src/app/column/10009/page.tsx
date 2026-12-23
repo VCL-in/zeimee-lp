@@ -1,3 +1,4 @@
+import { TemplateRequest } from "@/components/TemplateRequest";
 import Link from "next/link";
 import { ColumnArticle } from "@/components/ColumnArticle";
 import { ColumnReferences, formatReferenceMeta } from "@/components/ColumnReferences";
@@ -578,6 +579,8 @@ export default function Page() {
             も参考にしてください。
           </p>
         </ColumnSection>
+
+        <TemplateRequest article={ARTICLE_ID} />
 
         <ColumnFaq items={faqs} />
 

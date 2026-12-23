@@ -1,3 +1,4 @@
+import { websiteMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ColumnShell } from "@/components/ColumnShell";
@@ -6,13 +7,11 @@ import { ArrowUpRight } from "lucide-react";
 import { columns } from "@/lib/columns";
 import styles from "@/components/column.module.css";
 
-export const metadata: Metadata = {
-  title: "コラム｜会計事務所のAI活用・記帳自動化｜Zeimee",
-  description:
-    "税理士・会計事務所の記帳自動化、仕訳AI、AI-OCR、記帳代行の効率化について、ツールの比較や選び方を解説します。",
-  alternates: { canonical: "https://zeimee.com/column" },
-};
-
+export const metadata: Metadata = websiteMetadata(
+  "コラム｜会計事務所のAI活用・記帳自動化｜Zeimee",
+  "税理士・会計事務所の記帳自動化、仕訳AI、AI-OCR、記帳代行の効率化について、ツールの比較や選び方を解説します。",
+  "https://zeimee.com/column",
+);
 export default function ColumnIndex() {
   return (
     <ColumnShell>

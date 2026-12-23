@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { templateArticles } from "@/lib/template-request";
+import { TemplateLink } from "./TemplateRequest";
 import { ColumnShell } from "@/components/ColumnShell";
 import { ColumnCover } from "@/components/ColumnCover";
 import { ColumnCta } from "@/components/ColumnBlocks";
@@ -34,6 +36,7 @@ export function ColumnArticle({
   children: ReactNode;
 }) {
   const url = columnUrl(column.id);
+  const templateArticle = templateArticles.find((id) => id === column.id);
   const graph: object[] = [
     {
       "@type": "Article",
@@ -132,6 +135,7 @@ export function ColumnArticle({
                 ))}
               </ol>
             </nav>
+            {templateArticle && <TemplateLink article={templateArticle} />}
             {disclosure && (
               <details className={styles.disclosure}>
                 <summary>運営元・掲載情報について</summary>

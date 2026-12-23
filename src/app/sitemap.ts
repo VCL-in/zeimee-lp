@@ -2,25 +2,33 @@ import type { MetadataRoute } from "next";
 import { columns } from "@/lib/columns";
 import { toolPages } from "@/lib/tool-pages";
 
+const dates = {
+  home: "2026-12-23",
+  tools: "2026-10-09",
+  security: "2026-11-20",
+  fieldDevelopment: "2026-10-09",
+  rikimaru: "2026-12-17",
+  seiwa: "2026-12-17",
+};
+
+function entry(path: string, lastModified: string) {
+  return { url: `https://zeimee.com${path}`, lastModified };
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages: MetadataRoute.Sitemap = [
-    "",
-    "/security",
-    ...toolPages.map((t) => `/tools/${t.slug}`),
-    "/cases/field-development",
-    "/cases/rikimaru",
-    "/cases/seiwa",
-  ].map((path) => ({
-    url: `https://zeimee.com${path}`,
-    lastModified: "2026-09-09",
-  }));
-  const latestColumn = columns[0]?.updatedAt ?? "2026-10-09";
+  const latest = columns.reduce<string | undefined>(
+    (date, { updatedAt }) =>
+      !date || Date.parse(updatedAt) > Date.parse(date) ? updatedAt : date,
+    undefined,
+  );
   return [
-    ...pages,
-    { url: "https://zeimee.com/column", lastModified: latestColumn },
-    ...columns.map((c) => ({
-      url: `https://zeimee.com/column/${c.id}`,
-      lastModified: c.updatedAt,
-    })),
+    entry("", dates.home),
+    entry("/cases/rikimaru", dates.rikimaru),
+    entry("/cases/seiwa", dates.seiwa),
+    entry("/security", dates.security),
+    entry("/cases/field-development", dates.fieldDevelopment),
+    ...toolPages.map(({ slug }) => entry(`/tools/${slug}`, dates.tools)),
+    { url: "https://zeimee.com/column", lastModified: latest },
+    ...columns.map(({ id, updatedAt }) => entry(`/column/${id}`, updatedAt)),
   ];
 }
