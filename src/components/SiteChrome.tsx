@@ -80,6 +80,9 @@ export function SiteChromeFooter() {
                 <Link href="/security">セキュリティ</Link>
               </li>
               <li>
+                <Link href="/privacy">個人情報の取扱い</Link>
+              </li>
+              <li>
                 <a href="/#news">お知らせ</a>
               </li>
             </ul>
