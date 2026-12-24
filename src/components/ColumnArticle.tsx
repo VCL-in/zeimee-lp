@@ -12,6 +12,7 @@ import {
   columnUrl,
   type ColumnMeta,
 } from "@/lib/columns";
+import { columnCases } from "@/lib/cases";
 import styles from "./column.module.css";
 
 function formatDate(iso: string) {
@@ -35,6 +36,8 @@ export function ColumnArticle({
   structuredData?: boolean;
   children: ReactNode;
 }) {
+  const stories = columnCases(column);
+  const featured = stories[0];
   const url = columnUrl(column.id);
   const templateArticle = templateArticles.find((id) => id === column.id);
   const graph: object[] = [
@@ -143,6 +146,18 @@ export function ColumnArticle({
               </details>
             )}
             <div className={styles.prose}>{children}</div>
+            <section className={styles.articleCases}>
+              <h2>Zeimeeの導入事例</h2>
+              <div className={styles.caseGrid}>
+                {stories.map(({ slug, name, lead }) => (
+                  <Link key={slug} className={styles.caseCard} href={`/cases/${slug}`}>
+                    <h3>{name}</h3>
+                    <p>{lead}</p>
+                    <span>導入事例を読む <ArrowUpRight aria-hidden="true" /></span>
+                  </Link>
+                ))}
+              </div>
+            </section>
             <section
               id="editorial-policy"
               className={styles.editorialPolicy}
@@ -187,12 +202,12 @@ export function ColumnArticle({
                     <p>{c.title}</p>
                   </Link>
                 ))}
-              <Link className={styles.caseLink} href="/cases/field-development">
+              <Link className={styles.caseLink} href={`/cases/${featured.slug}`}>
                 <span>CASE STUDY</span>
                 <strong>
-                  日計表の転記を削減。
+                  {featured.sideLines[0]}
                   <br />
-                  Excelの5工程を1画面に。
+                  {featured.sideLines[1]}
                 </strong>
                 <span>
                   導入事例を読む <ArrowUpRight aria-hidden="true" />

@@ -47,11 +47,11 @@ const serviceJsonLd = {
     {
       "@type": "Service",
       "@id": "https://zeimee.com/#service",
-      name: "Zeimee",
+      name: "ZeimeeのAI導入支援・AI顧問",
       url: "https://zeimee.com/",
-      serviceType: "税理士・会計事務所向けAI導入・開発支援（FDE）",
+      serviceType: "AI導入支援・AI顧問（FDE）",
       description:
-        "会計士・税理士事務所の業務を理解し、AI・システムの設計、実装、定着まで伴走するサービスです。",
+        "エンジニアが現場に入り、業務の整理からAI・システムの設計、開発、定着までを担うサービスです。業種を問わず、対面での導入支援と月額のAI顧問を提供しています。",
       provider: { "@id": "https://zeimee.com/#organization" },
       areaServed: "JP",
     },

@@ -800,6 +800,11 @@ export default function Page() {
             <Link href="/cases/field-development">導入事例</Link>
             ）。汎用チャットAIの利用ルールを整えることが目的なら、所内規程の整備から始めるほうが合っています。
           </p>
+          <p>
+            確認と承認の段階を設計に含めた例は、
+            <Link href="/cases/rikimaru">力丸公認会計士事務所の導入事例</Link>
+            で紹介しています。Chatworkへの送信や会計ソフトへの仕訳登録を、職員の承認を経て実行する設定にしています。
+          </p>
         </ColumnSection>
 
         <TemplateRequest article={ARTICLE_ID} />
