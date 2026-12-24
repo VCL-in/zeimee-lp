@@ -239,6 +239,11 @@ export default function Page() {
             <Link href="/cases/field-development">導入事例</Link>
             もご確認ください。汎用チャットで足りる業務には、個別開発が向かない場合があります。
           </p>
+          <p>
+            規程の内容をシステムの設定で守る例として、
+            <Link href="/cases/rikimaru">力丸公認会計士事務所の導入事例</Link>
+            では、顧問先をまたぐ書き込みと共有サーバー上のファイル変更を自動でブロックする設定を紹介しています。
+          </p>
         </ColumnSection>
 
         <TemplateRequest article={ARTICLE_ID} />

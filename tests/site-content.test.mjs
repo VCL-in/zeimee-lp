@@ -252,3 +252,33 @@ test("目次下のリンクは4記事の申込枠を指し、記事番号だけ�
   }
   assert.deepEqual(events, expected.map((article) => ["template_link", { article }]));
 });
+
+test("全コラムで成和と力丸の2件を記事に応じた順序で表示する", () => {
+  const { load } = fixture();
+  const { columns } = load("lib/columns");
+  const { columnCases } = load("lib/cases");
+  for (const column of columns) {
+    const firstSeiwa = column.category === "記帳自動化" ||
+      ["10012", "10015", "10019", "10020", "10021", "10026"].includes(column.id);
+    assert.deepEqual(
+      Array.from(columnCases(column), ({ slug }) => slug),
+      firstSeiwa ? ["seiwa", "rikimaru"] : ["rikimaru", "seiwa"],
+      column.id,
+    );
+  }
+});
+
+test("未知の記事番号・カテゴリでも力丸と成和の2件を返す", () => {
+  const { columnCases } = fixture().load("lib/cases");
+  const stories = columnCases({ id: "unknown", category: "未分類" });
+  assert.deepEqual(Array.from(stories, ({ slug }) => slug), ["rikimaru", "seiwa"]);
+});
+
+test("サイトマップに導入事例3件がすべて含まれる", () => {
+  const { load } = fixture();
+  const { cases } = load("lib/cases");
+  const urls = new Set(load("app/sitemap").default().map(({ url }) => url));
+  assert.equal(new Set(cases.map(({ slug }) => slug)).size, 3);
+  for (const { slug } of cases)
+    assert.ok(urls.has("https://zeimee.com/cases/" + slug), slug);
+});

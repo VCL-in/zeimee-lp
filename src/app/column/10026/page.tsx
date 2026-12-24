@@ -417,6 +417,11 @@ export default function Page() {
             <Link href="/cases/field-development">導入事例</Link>
             ）。
           </p>
+          <p>
+            預金履歴表の作成時間の変化は、
+            <Link href="/cases/seiwa">成和税理士法人の導入事例</Link>
+            で公開しています。通帳40ページ程度の1件あたり、6時間から30分になりました。
+          </p>
           <p>案件・口座が少なければ表計算から始めます。形式のばらつきやスキャン画像が多く、同じ整形を繰り返す場合は個別設計を検討します。まず口座台帳・列設計・検算式を試し、時間がかかる工程を把握します。<Link href="/security">データの扱いの方針</Link>も確認してください。</p>
         </ColumnSection>
 

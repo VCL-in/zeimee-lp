@@ -1,3 +1,4 @@
+import { RelatedCases } from "@/components/RelatedCases";
 import { defaultImage } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -78,6 +79,7 @@ export default function FieldDevelopment() {
         <p>現場で得た処理ルールを次の業務に活用しながら、共通化できる機能と事務所ごとに作り込む機能を整理し、改善を続けています。</p>
       </section>
       <nav className={styles.related} aria-label="関連ツール"><Link href="/tools/bookkeeping">記帳自動化AI →</Link><Link href="/tools/collection">証憑収集AI →</Link><Link href="/tools/migration">会計ソフト引越しAI →</Link></nav>
+      <RelatedCases current="field-development" />
     </article>
   </DetailShell>;
 }

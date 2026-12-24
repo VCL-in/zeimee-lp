@@ -1,3 +1,4 @@
+import { RelatedCases } from "@/components/RelatedCases";
 import { defaultImage } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -71,6 +72,7 @@ export function CaseStory({ c }: { c: CaseStoryData }) {
         </figure>
         <p>{c.next}</p>
       </section>
+      <RelatedCases current={c.slug} />
     </article>
   </DetailShell>;
 }
