@@ -878,6 +878,11 @@ export default function Page() {
               ステップ1で決めた中止・範囲変更の条件に当てはまるかを確認したか
             </li>
           </ul>
+          <p>
+            試験導入の結果の判断に迷う場合は、Agent X Mediaの
+            <a href="https://www.ai-agent-x.com/media/ai-introduction-poc/" target="_blank" rel="noopener noreferrer">AI導入PoCの進め方</a>
+            に、合否基準や本番に移る条件の記入例があります。
+          </p>
         </ColumnSection>
 
         <ColumnSection
