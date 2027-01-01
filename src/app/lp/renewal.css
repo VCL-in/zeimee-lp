@@ -32,7 +32,7 @@
 .aia .aa-header.aa-on{box-shadow:0 1px 0 var(--line)}
 .aia .aa-header img{height:26px;width:auto}
 .aia .aa-header nav{display:flex;gap:6px;font-size:15px;font-weight:500;color:rgba(22,24,28,.7);margin-right:auto}
-.aia .aa-header nav a{padding:8px 12px;border-radius:6px;transition:background .2s,color .2s}
+.aia .aa-header nav a{padding:8px clamp(4px,7vw - 66px,12px);white-space:nowrap;border-radius:6px;transition:background .2s,color .2s}
 .aia .aa-header nav a:hover{background:var(--pale);color:var(--ink)}
 .aia .aa-stage{position:relative;margin:0 8px 8px;height:calc(100vh - 80px);min-height:520px;max-height:860px;border-radius:14px;overflow:hidden;background:#111;color:#fff;isolation:isolate}
 .aia .aa-shot{position:absolute;inset:-4%;background:center/cover no-repeat;animation:aa-drift 18s ease-in-out infinite alternate}

@@ -1,3 +1,4 @@
+import { members } from "@/lib/members";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -88,30 +89,6 @@ const faqs = [
     "アクセス権限、AIへの送信範囲、保存・削除条件を導入前に確認し、会社の要件に合わせて設計します。外部への送信や会計ソフトへの登録は、担当者の承認後に実行する設定にできます。",
   ],
 ];
-const members = [
-  {
-    name: "岩﨑 琉晟",
-    role: "代表取締役CEO",
-    title: "元LINEヤフーエンジニア",
-    image: "member-iwasaki.jpg",
-    bio: "電気通信大学で情報工学を専攻。データエンジニアを経て、LINEヤフーでAIエージェント基盤の立ち上げに従事。AIを現場の業務に定着させるため、Zeimeeを共同で創業。",
-  },
-  {
-    name: "佐次本 脩真",
-    role: "代表取締役COO",
-    title: "元メルカリエンジニア",
-    image: "member-sajimoto-navy.jpg",
-    bio: "電気通信大学大学院 情報理工学研究科を卒業。大学院ではソフトウェア開発やAI活用の知見を深め、2025年8月から2026年4月までメルカリにてSWEとしてプロダクト開発を経験。月次業務の実務負担をAIで減らすため、Zeimeeを立ち上げる。",
-  },
-  {
-    name: "畠山 謙人",
-    role: "アドバイザー",
-    title: "公認会計士・税理士",
-    image: "member-hatakeyama.jpg",
-    bio: "大和工業で連結決算等を担当後、監査法人トーマツで国内監査に従事。サイバーエージェントでは連結決算やAbemaTV経理、決算早期化を担当。税理士法人赤坂共同事務所を経て、2025年に畠山謙人税理士事務所を開業。シードスタートアップを中心に支援している。",
-  },
-];
-
 const axSteps = [
   {
     name: "課題設定",
@@ -272,6 +249,7 @@ export default function LandingPage() {
           <a href="#cases">導入事例</a>
           <a href="#news">お知らせ</a>
           <Link href="/column">コラム</Link>
+          <Link href="/recruit">採用情報</Link>
         </nav>
         <a className="aa-pill aa-dark" href="#contact">
           資料DL・面談予約
@@ -663,6 +641,9 @@ export default function LandingPage() {
               <ul>
                 <li>
                   <Link href="/column">コラム</Link>
+                </li>
+                <li>
+                  <Link href="/recruit">採用情報</Link>
                 </li>
                 <li>
                   <Link href="/company">会社情報</Link>
