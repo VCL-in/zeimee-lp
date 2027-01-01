@@ -6,7 +6,7 @@ import ts from "typescript";
 import * as jsx from "react/jsx-runtime";
 
 // route と依存先を同じ仮想環境で読み込み、実際の環境変数・通信を使わない。
-function fixture(statuses = [], mocks = {}) {
+function fixture(statuses = [], mocks = {}, env = { RESEND_API_KEY: "fake" }) {
   const calls = [];
   function load(path) {
     if (Object.hasOwn(mocks, path)) return mocks[path];
@@ -31,7 +31,7 @@ function fixture(statuses = [], mocks = {}) {
       exports,
       URL,
       require: load,
-      process: { env: { RESEND_API_KEY: "fake" } },
+      process: { env },
       console: { error() {} },
       fetch: async (url, init) => {
         assert.equal(url, "https://api.resend.com/emails");
@@ -281,4 +281,64 @@ test("サイトマップに導入事例3件がすべて含まれる", () => {
   assert.equal(new Set(cases.map(({ slug }) => slug)).size, 3);
   for (const { slug } of cases)
     assert.ok(urls.has("https://zeimee.com/cases/" + slug), slug);
+});
+
+const applicant = { job: "sales-intern", name: "氏名", email: "test@example.com" };
+
+test("採用は既存の宛先だけに1通通知し、返信先・件名・HTMLを整える", async () => {
+  const { calls, route, load } = fixture();
+  const apply = route("recruit");
+  const res = await apply({ ...applicant, message: "<test>\n&" });
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].to, [...load("@/lib/contact-mail").getRecipients()]);
+  assert.equal(calls[0].subject, "【Zeimee採用】営業インターン: 氏名");
+  assert.equal(calls[0].reply_to, applicant.email);
+  assert.match(calls[0].html, /&lt;test&gt;<br>&amp;/);
+  await apply({ ...applicant, name: "山\r\n田", message: "あ".repeat(2000) });
+  assert.equal(calls[1].subject, "【Zeimee採用】営業インターン: 山 田");
+});
+
+test("採用は必須欠落・不正な形式・未知の職種・各上限超過を送らない", async () => {
+  const { calls, route, load } = fixture();
+  const apply = route("recruit");
+  for (const invalid of [
+    { job: undefined }, { job: "unknown" }, { name: " " }, { name: undefined },
+    { email: undefined }, { email: "a@b" }, { email: "a@b.com\ncc:x@y.com" },
+    { phone: 123 },
+    ...Object.entries(load("@/lib/recruit").fields).map(([key, { limit }]) =>
+      ({ [key]: "a".repeat(limit + 1) })),
+  ]) {
+    assert.equal((await apply({ ...applicant, ...invalid })).status, 400);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("採用のハニーポットは送信せず成功を返す", async () => {
+  const { calls, route } = fixture();
+  assert.equal((await route("recruit")({ ...applicant, website: "bot" })).status, 200);
+  assert.equal(calls.length, 0);
+});
+
+test("採用は送信失敗・通信例外を502、鍵の欠落を503にする", async () => {
+  const { calls, route } = fixture([500, 0]);
+  const apply = route("recruit");
+  for (let i = 0; i < 2; i++) assert.equal((await apply(applicant)).status, 502);
+  assert.equal(calls.length, 2);
+  const missing = fixture([], {}, {});
+  assert.equal((await missing.route("recruit")(applicant)).status, 503);
+  assert.equal(missing.calls.length, 0);
+});
+
+test("採用一覧と4職種をサイトマップに掲載し、全職種の応募を受け付ける", async () => {
+  const { load, route, calls } = fixture();
+  const urls = load("app/sitemap").default().map(({ url }) => url);
+  const base = "https://zeimee.com/recruit";
+  assert.ok(urls.includes(base));
+  const apply = route("recruit");
+  for (const job of ["sales-intern", "sales", "fde-intern", "fde"]) {
+    assert.ok(urls.includes(base + "/" + job));
+    assert.equal((await apply({ ...applicant, job })).status, 200);
+  }
+  assert.equal(calls.length, 4);
 });

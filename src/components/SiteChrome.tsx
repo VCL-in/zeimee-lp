@@ -34,6 +34,7 @@ export function SiteChromeHeader({
         <a href="/#cases">導入事例</a>
         <a href="/#news">お知らせ</a>
         <Link href="/column">コラム</Link>
+        <Link href="/recruit">採用情報</Link>
       </nav>
       <a className="sc-pill" href={cta.href}>
         {cta.label}
@@ -72,6 +73,9 @@ export function SiteChromeFooter() {
             <ul>
               <li>
                 <Link href="/column">コラム</Link>
+              </li>
+              <li>
+                <Link href="/recruit">採用情報</Link>
               </li>
               <li>
                 <a href="/#company-info">会社情報</a>

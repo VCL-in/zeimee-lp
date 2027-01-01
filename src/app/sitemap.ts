@@ -1,8 +1,10 @@
+import { jobs } from "@/lib/recruit";
 import type { MetadataRoute } from "next";
 import { columns } from "@/lib/columns";
 import { toolPages } from "@/lib/tool-pages";
 
 const dates = {
+  recruit: "2027-01-01",
   home: "2026-12-23",
   tools: "2026-10-09",
   security: "2026-11-20",
@@ -24,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
   return [
     entry("", dates.home),
+    entry("/recruit", dates.recruit),
+    ...jobs.map(({ slug }) => entry(`/recruit/${slug}`, dates.recruit)),
     entry("/cases/rikimaru", dates.rikimaru),
     entry("/cases/seiwa", dates.seiwa),
     entry("/security", dates.security),

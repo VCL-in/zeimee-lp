@@ -10,7 +10,7 @@
 .sc-header{position:sticky;top:0;z-index:50;height:72px;display:flex;align-items:center;gap:40px;padding:0 var(--gut);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line);font-family:var(--ja);line-height:1.5}
 .sc-header .sc-logo{display:block;height:26px;width:auto}
 .sc-header nav{display:flex;gap:6px;font-size:15px;font-weight:500;color:rgba(22,24,28,.7);margin-right:auto}
-.sc-header nav a{padding:8px 12px;border-radius:6px;transition:background .2s,color .2s}
+.sc-header nav a{padding:8px clamp(4px,7vw - 66px,12px);white-space:nowrap;border-radius:6px;transition:background .2s,color .2s}
 .sc-header nav a:hover{background:var(--pale);color:var(--ink)}
 .sc-pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:500;line-height:1;white-space:nowrap;background:#161618;color:#fff !important;text-decoration:none !important;transition:background .2s}
 .sc-pill:hover{background:#3A3A3E}
