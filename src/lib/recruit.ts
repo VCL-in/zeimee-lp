@@ -1,7 +1,7 @@
 const internship = {
   employment: "長期インターン",
   payLabel: "給与",
-  pay: "時給1,500〜3,000円（経験・スキルによる）",
+  pay: "時給1,500〜5,000円（経験・スキルによる）",
   timeLabel: "勤務日数・時間",
 };
 const professional = {
