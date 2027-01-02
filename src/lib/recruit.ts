@@ -12,6 +12,8 @@ const professional = {
 };
 const office = "東京都調布市（電気通信大学内のオフィス）。リモート勤務は面談で相談";
 
+export const eligibility = "日本在住・日本語で業務ができる方";
+
 export const jobs = [
   {
     slug: "sales-intern",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { jobs } from "@/lib/recruit";
+import { eligibility, jobs } from "@/lib/recruit";
 import { websiteMetadata } from "@/lib/site-metadata";
 import { JobRow, ProcessAndEntry } from "../Sections";
 
@@ -53,6 +53,7 @@ export default async function JobPage({ params }: Props) {
         <h2>仕事内容</h2>
         <ul>{job.tasks.map(task => <li key={task}>{task}</li>)}</ul>
         <h2>応募条件</h2>
+        <p>{eligibility}</p>
         <p>{job.required}</p>
         <h2>歓迎</h2>
         <p>{job.welcome}</p>
