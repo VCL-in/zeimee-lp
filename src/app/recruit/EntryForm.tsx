@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { fields, jobs } from "@/lib/recruit";
+import { eligibility, fields, jobs } from "@/lib/recruit";
 
 const inputs = [
   ["name", "text", "name"],
@@ -55,6 +55,7 @@ export function EntryForm({ slug = "" }: { slug?: string }) {
 
   return (
     <form method="post" action="/api/recruit" onSubmit={submit} aria-busy={sending}>
+      <p className="rc-eligibility">応募条件：{eligibility}</p>
       <input hidden name="website" tabIndex={-1} autoComplete="off" />
       <label>
         <span>応募する職種<small>必須</small></span>

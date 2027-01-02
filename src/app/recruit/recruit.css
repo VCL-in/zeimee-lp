@@ -54,6 +54,7 @@
 .rc-entry button { justify-self: start; padding-inline: 42px }
 .rc-entry button:disabled { opacity: .65; cursor: wait }
 .rc-entry form p, .rc-detail nav, .rc-detail table + p { font-size: 14px }
+.rc-entry form .rc-eligibility { font-size: 16px; font-weight: 700; color: var(--ink) }
 .rc-entry a, .rc-detail nav a { text-decoration: underline; text-underline-offset: 3px }
 .rc-detail { max-width: 920px; padding-block: 32px 72px; border-bottom: 1px solid var(--line) }
 .rc-detail h1 { font-size: clamp(26px, 4.4vw, 60px); line-height: 1.4; margin: 64px 0 20px }
